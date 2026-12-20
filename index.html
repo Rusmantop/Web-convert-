@@ -271,7 +271,7 @@
 
     // PASTE FIREBASE CONFIG ANDA DI SINI
     const firebaseConfig = {
-    apiKey: "AIzaSyCkKwCJO2gwQRBJLgPnacA2x9txoqysYwQ",
+      apiKey: "AIzaSyCkKwCJO2gwQRBJLgPnacA2x9txoqysYwQ",
   authDomain: "web-conver-49653.firebaseapp.com",
   projectId: "web-conver-49653",
   storageBucket: "web-conver-49653.firebasestorage.app",
@@ -819,6 +819,9 @@ ${JSON.stringify(lines)}`;
                 <button data-save-res="${idx}" class="px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1">
                   <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan
                 </button>
+                <button data-root-res="${idx}" class="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold hover:bg-amber-100 flex items-center gap-1" title="Potong ke domain utama jika halaman 404">
+                  <i data-lucide="globe" class="w-3.5 h-3.5"></i> Domain
+                </button>
                 <button data-open-res="${idx}" class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 flex items-center gap-1" title="Uji buka URL di tab baru">
                   <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Uji
                 </button>
@@ -829,6 +832,22 @@ ${JSON.stringify(lines)}`;
             </div>
           </div>
         `).join('');
+
+        resultList.querySelectorAll('[data-root-res]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.rootRes);
+            const inp = resultList.querySelector(`[data-edit-res="${idx}"]`);
+            const raw = inp.value.trim();
+            if (!raw) return;
+            try {
+              const u = new URL(/^https?:\/\//i.test(raw) ? raw : 'https://' + raw);
+              inp.value = u.origin;
+              showToast('Dipotong ke domain utama! Klik Simpan jika sudah sesuai.');
+            } catch (_) {
+              showToast('Format URL tidak valid.', 'error');
+            }
+          };
+        });
 
         resultList.querySelectorAll('[data-save-res]').forEach(btn => {
           btn.onclick = async () => {

@@ -466,12 +466,13 @@
           .replace(/[?&]$/, '');
       }
 
-      // 3. Kembalikan tanpa trailing slash berlebih jika path kosong
+      // 3. Pastikan hasil selalu berupa teks URL yang rapi & siap diedit
+      result = result.replace(/\s+/g, '');
       if (/^https?:\/\/[^/]+\/$/.test(result) && !rawUrl.trim().endsWith('/')) {
         result = result.slice(0, -1);
       }
 
-      return result;
+      return result || rawUrl.trim();
     }
 
     // Konversi URL Menggunakan AI Tingkat Tinggi (Gemini API)
@@ -812,13 +813,13 @@ ${JSON.stringify(lines)}`;
       function renderConverterResults() {
         resultList.innerHTML = lastResults.map((r, idx) => `
           <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col gap-2">
-            <div class="text-[11px] text-slate-400 line-through truncate font-mono">${escapeHtml(r.url_demo)}</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-[11px] text-slate-400 line-through truncate font-mono">${escapeHtml(r.url_demo)}</div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold shrink-0">Siap Edit</span>
+            </div>
             <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-              <input type="text" data-edit-res="${idx}" value="${escapeHtml(r.url_produksi)}" class="flex-1 px-3 py-2 rounded-lg bg-white border border-emerald-300 text-sm font-bold text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button data-save-res="${idx}" class="px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1">
-                  <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan
-                </button>
+              <input type="text" data-edit-res="${idx}" value="${escapeHtml(r.url_produksi)}" placeholder="Edit URL di sini..." class="flex-1 px-3 py-2.5 rounded-lg bg-white border border-emerald-300 text-sm font-bold text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+              <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                 <button data-root-res="${idx}" class="px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold hover:bg-amber-100 flex items-center gap-1" title="Potong ke domain utama jika halaman 404">
                   <i data-lucide="globe" class="w-3.5 h-3.5"></i> Domain
                 </button>

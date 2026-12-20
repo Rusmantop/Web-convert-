@@ -271,7 +271,7 @@
 
     // PASTE FIREBASE CONFIG ANDA DI SINI
     const firebaseConfig = {
-      apiKey: "AIzaSyCkKwCJO2gwQRBJLgPnacA2x9txoqysYwQ",
+    apiKey: "AIzaSyCkKwCJO2gwQRBJLgPnacA2x9txoqysYwQ",
   authDomain: "web-conver-49653.firebaseapp.com",
   projectId: "web-conver-49653",
   storageBucket: "web-conver-49653.firebasestorage.app",
@@ -364,30 +364,48 @@
     }
 
     function closeModal() {
-      document.getElementById('modal-container').classList.add('hidden');
+      const container = document.getElementById('modal-container');
+      container.classList.add('hidden');
+      document.getElementById('modal-card').innerHTML = '';
     }
 
     function copyText(text) {
       if (!text) return;
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('URL berhasil disalin!');
-      } catch (_) {
-        showToast('Gagal menyalin URL', 'error');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('URL berhasil disalin!'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
       }
-      document.body.removeChild(ta);
     }
 
-    // Core URL Conversion Logic — Akurat: hanya menghapus/mengganti pola demo, bagian lain tetap utuh
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('URL berhasil disalin!');
+      } catch (_) {
+        showToast('Gagal menyalin URL.', 'error');
+      }
+    }
+
+    // Core URL Conversion Logic — Multi-lapis: menangani segala jenis pola URL demo tanpa merusak struktur utama
     function convertDemoUrl(rawUrl) {
       let result = (rawUrl || '').trim();
       if (!result) return '';
+
+      // 0. Tambahkan protokol sementara jika user memasukkan domain tanpa http:// atau https://
+      const hasProtocol = /^https?:\/\//i.test(result);
+      if (!hasProtocol) {
+        result = 'https://' + result.replace(/^\/+/, '');
+      }
 
       // 1. Terapkan aturan aktif dari menu Aturan URL terlebih dahulu
       const activeRules = state.rules.filter(r => r.is_active);
@@ -412,28 +430,45 @@
         }
       });
 
-      // 2. Pembersihan URL terstruktur menggunakan objek URL (mempertahankan protokol, domain, path, hash, & param non-demo)
+      // 2. Pembersihan URL terstruktur multi-lapis menggunakan objek URL
       try {
         const u = new URL(result);
-        // Hapus subdomain demo. / staging. / test. / preview. hanya di awal hostname
-        u.hostname = u.hostname.replace(/^(demo|staging|test|preview)\./i, '');
-        // Hapus segmen path /demo/ atau /demo di akhir path
-        u.pathname = u.pathname.replace(/\/demo(\/|$)/gi, '/').replace(/\/{2,}/g, '/');
-        // Hapus query parameter yang bernilai demo atau bernama mode/env/preview dengan nilai demo/true
+
+        // A. Bersihkan subdomain demo/staging/dev/beta/test/preview/sandbox (termasuk pola demo-1., demo-app., app-demo.)
+        u.hostname = u.hostname
+          .replace(/^(demo|staging|stage|dev|beta|test|testing|preview|sandbox|trial)([0-9]*[-.])?/i, (m, p1, p2) => (p2 === '-' ? '' : ''))
+          .replace(/-(demo|staging|dev|beta|test|preview|sandbox)\./i, '.')
+          .replace(/\.{2,}/g, '.')
+          .replace(/^\.+/, '');
+
+        // B. Bersihkan segmen path demo/staging/preview/sandbox/trial
+        u.pathname = u.pathname
+          .replace(/\/(demo|staging|stage|dev|beta|test|testing|preview|sandbox|trial)(\/|$)/gi, '/')
+          .replace(/\/{2,}/g, '/');
+
+        // C. Bersihkan query parameter demo/preview/staging apa pun namanya
         for (const [key, val] of [...u.searchParams.entries()]) {
-          if (/^(mode|env|type|preview)$/i.test(key) && /^(demo|true|preview)$/i.test(val)) {
+          const isDemoKey = /^(mode|env|type|preview|demo|staging|sandbox|trial|test)$/i.test(key);
+          const isDemoVal = /^(demo|staging|stage|dev|beta|test|testing|preview|sandbox|trial|true|1|yes)$/i.test(val);
+          if ((isDemoKey && (isDemoVal || val === '')) || /^(demo|preview)$/i.test(key)) {
             u.searchParams.delete(key);
           }
         }
+
         result = u.toString();
       } catch (_) {
-        // Fallback aman jika URL tidak memiliki protokol
+        // Fallback regex agresif namun tetap menjaga struktur utama
         result = result
-          .replace(/^(https?:\/\/)?(demo|staging|test|preview)\./i, '$1')
-          .replace(/\/demo(\/|$)/gi, '$1')
-          .replace(/[?&](mode|env|type|preview)=(demo|true|preview)(&|$)/gi, (m, p1, p2, p3) => (p3 === '&' ? '?' : ''))
+          .replace(/^(https?:\/\/)?(demo|staging|stage|dev|beta|test|testing|preview|sandbox|trial)[0-9]*[.-]/i, '$1')
+          .replace(/\/(demo|staging|stage|dev|beta|test|testing|preview|sandbox|trial)(\/|$)/gi, '$1')
+          .replace(/[?&](mode|env|type|preview|demo|staging|sandbox|trial)=(demo|staging|preview|true|1|yes)?(&|$)/gi, (m, p1, p2, p3) => (p3 === '&' ? '?' : ''))
           .replace(/\?&/, '?')
           .replace(/[?&]$/, '');
+      }
+
+      // 3. Kembalikan tanpa trailing slash berlebih jika path kosong
+      if (/^https?:\/\/[^/]+\/$/.test(result) && !rawUrl.trim().endsWith('/')) {
+        result = result.slice(0, -1);
       }
 
       return result;
@@ -759,6 +794,9 @@ ${JSON.stringify(lines)}`;
               <span class="text-xs font-bold text-emerald-700 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Hasil URL Produksi (Non-Demo)</span>
               <button id="btn-copy-all" class="text-xs font-semibold text-brand-600 hover:underline flex items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Semua</button>
             </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 leading-relaxed">
+              <strong>Catatan:</strong> Aplikasi ini mengubah struktur teks URL (menghapus <code>demo.</code>, <code>/demo/</code>, <code>?mode=demo</code>). Jika saat dibuka muncul <strong>404</strong>, artinya halaman non-demo tersebut memang belum dipublikasikan oleh pemilik website tujuan.
+            </div>
             <div id="conv-result-list" class="space-y-2"></div>
           </div>
         </div>
@@ -780,6 +818,9 @@ ${JSON.stringify(lines)}`;
               <div class="flex items-center gap-1.5 shrink-0">
                 <button data-save-res="${idx}" class="px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1">
                   <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan
+                </button>
+                <button data-open-res="${idx}" class="px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 flex items-center gap-1" title="Uji buka URL di tab baru">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Uji
                 </button>
                 <button data-copy-res="${idx}" class="px-3 py-2 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 flex items-center gap-1">
                   <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
@@ -803,11 +844,19 @@ ${JSON.stringify(lines)}`;
               try {
                 await updateDoc(doc(db, 'conversion_history', histId), { url_produksi: newUrl });
               } catch (err) {
-                showToast('Gagal menyimpan perubahan: ' + err.message, 'error');
-                return;
+                showToast('Server tidak aktif — perubahan disimpan di sesi lokal.', 'warning');
               }
             }
             showToast('Perubahan URL berhasil disimpan!');
+          };
+        });
+
+        resultList.querySelectorAll('[data-open-res]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.openRes);
+            const inp = resultList.querySelector(`[data-edit-res="${idx}"]`);
+            const url = inp.value.trim();
+            if (url) window.open(url, '_blank', 'noopener,noreferrer');
           };
         });
 
@@ -863,8 +912,11 @@ ${JSON.stringify(lines)}`;
               state.history.unshift({ id: docRef.id, ...record });
               lastResults.push({ id: docRef.id, ...record });
             } catch (err) {
-              showToast('Gagal menyimpan riwayat: ' + err.message, 'error');
-              lastResults.push({ id: '', ...record });
+              // Tetap buatkan & simpan di memori lokal meskipun server/Firestore sedang tidak aktif
+              const fallbackId = 'local-' + Date.now() + Math.random().toString(36).slice(2, 5);
+              state.history.unshift({ id: fallbackId, ...record });
+              lastResults.push({ id: fallbackId, ...record });
+              showToast('Server tidak aktif — hasil tetap dibuat di sesi lokal.', 'warning');
             }
           }
         }
@@ -1053,6 +1105,7 @@ ${JSON.stringify(lines)}`;
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <button data-edit-h="${h.id}" class="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50" title="Edit & Simpan"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button data-open-h="${escapeHtml(h.url_produksi)}" class="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50" title="Uji buka URL"><i data-lucide="external-link" class="w-4 h-4"></i></button>
                 <button data-copy-h="${escapeHtml(h.url_produksi)}" class="px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-xs font-semibold hover:bg-brand-100">Salin</button>
                 <button data-del-h="${h.id}" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
               </div>
@@ -1097,13 +1150,24 @@ ${JSON.stringify(lines)}`;
             e.preventDefault();
             const newUrl = document.getElementById('edit-hist-url').value.trim();
             if (!IS_PREVIEW) {
-              await updateDoc(doc(db, 'conversion_history', item.id), { url_produksi: newUrl });
+              try {
+                await updateDoc(doc(db, 'conversion_history', item.id), { url_produksi: newUrl });
+              } catch (_) {
+                showToast('Server tidak aktif — perubahan disimpan di sesi lokal.', 'warning');
+              }
             }
             item.url_produksi = newUrl;
             closeModal();
-            showToast('Perubahan riwayat disimpan!');
+            showToast('Riwayat berhasil diperbarui!');
             renderView();
           };
+        };
+      });
+
+      document.querySelectorAll('[data-open-h]').forEach(btn => {
+        btn.onclick = () => {
+          const url = btn.dataset.openH;
+          if (url) window.open(url, '_blank', 'noopener,noreferrer');
         };
       });
       document.querySelectorAll('[data-copy-h]').forEach(btn => {

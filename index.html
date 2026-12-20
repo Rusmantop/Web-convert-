@@ -284,14 +284,14 @@
               <!-- Input URL Demo -->
               <div class="space-y-4">
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">1. Pilih Aturan Pemetaan Domain</label>
-                  <select id="cloner-rule-select" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600">
-                    <option value="">-- Tanpa Aturan (Manual / Mirror Penuh) --</option>
+                  <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">1. Pilih Aturan Domain (Opsional)</label>
+                  <select id="cloner-rule-select" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600">
+                    <option value="">-- Tanpa Aturan (Mirror Penuh) --</option>
                   </select>
                 </div>
                 <div>
-                  <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">2. Tempel URL Demo Asli</label>
-                  <textarea id="cloner-input-url" rows="3" placeholder="Contoh: https://demo.aplikasi.com/produk/sepatu-lari?ref=promo&id=12#detail" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"></textarea>
+                  <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">2. Tempel URL Sumber</label>
+                  <textarea id="cloner-input-url" rows="3" placeholder="Tempel atau ketik URL di sini untuk ditiru..." class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"></textarea>
                 </div>
                 <div class="flex flex-wrap gap-4 text-xs font-medium text-slate-600">
                   <label class="flex items-center gap-2 cursor-pointer">
@@ -522,31 +522,14 @@
     let loginMode = 'operator'; // 'operator' | 'admin'
     let currentUser = null; // { id, name, role: 'admin'|'operator', identifier }
 
-    // Data In-Memory (Hanya diisi dummy jika IS_PREVIEW === true)
+    // Data In-Memory (Data demo URL & aturan dihapus agar bersih dan siap edit)
     let stateUsers = IS_PREVIEW ? [
-      { id: 'u1', username: 'operator1', password: '123456', nama_lengkap: 'Operator Demo', role: 'operator', status: 'aktif' }
+      { id: 'u1', username: 'operator1', password: '123456', nama_lengkap: 'Operator', role: 'operator', status: 'aktif' }
     ] : [];
 
-    let stateRules = IS_PREVIEW ? [
-      {
-        id: 'r1',
-        nama_aturan: 'Mirror Toko Utama',
-        domain_demo: 'https://demo.aplikasi.com',
-        domain_target: 'https://tokoanda.com',
-        catatan: 'Pertahankan seluruh path dan query string'
-      }
-    ] : [];
+    let stateRules = [];
 
-    let stateHistory = IS_PREVIEW ? [
-      {
-        id: 'h1',
-        url_demo: 'https://demo.aplikasi.com/produk/sepatu?ref=ig',
-        url_hasil: 'https://tokoanda.com/produk/sepatu?ref=ig',
-        rule_id: 'r1',
-        dibuat_oleh: 'operator1',
-        createdAt: new Date().toISOString()
-      }
-    ] : [];
+    let stateHistory = [];
 
     // Tampilkan elemen UI Preview hanya jika IS_PREVIEW === true
     if (IS_PREVIEW) {
@@ -930,7 +913,7 @@
       const container = document.getElementById('dashboard-recent-list');
       const items = stateHistory.slice(0, 4);
       if (!items.length) {
-        container.innerHTML = '<div class="text-center py-8 text-sm text-slate-400">Belum ada data riwayat peniruan URL.</div>';
+        container.innerHTML = '<div class="text-center py-8 text-sm text-slate-400">Belum ada data riwayat peniruan URL. Silakan mulai dari menu Peniru URL.</div>';
         return;
       }
       container.innerHTML = items.map(h => `
@@ -939,7 +922,7 @@
             <div class="font-mono text-xs font-semibold text-blue-700 truncate">${h.url_hasil}</div>
             <div class="font-mono text-[11px] text-slate-400 truncate">Asli: ${h.url_demo}</div>
           </div>
-          <button onclick="navigator.clipboard.writeText('${h.url_hasil}').then(() => alert('Disalin'))" class="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">
+          <button onclick="window.copyHistoryItem('${h.id}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">
             Salin
           </button>
         </div>

@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>URL Cleaner Pro — Pengubah URL Demo ke Produksi</title>
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
+  <!-- PWA Manifest via Data URI -->
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22URL%20Cleaner%20Pro%22%2C%22short_name%22%3A%22URLCleaner%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23F8FAFC%22%2C%22theme_color%22%3A%22%232563EB%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAgMTAwJz48cmVjdCB3aWR0aD0nMTAwJyBoZWlnaHQ9JzEwMCcgcng9JzIyJyBmaWxsPScjMjU2M0VCJy8%2BPHBhdGggZD0nTTMyIDUwaDM2TTU2IDM4bDEyIDEyLTEyIDEyJyBzdHJva2U9J3doaXRlJyBzdHJva2Utd2lkdGg9JzgnIHN0cm9rZS1saW5lY2FwPSdyb3VuZCcgc3Ryb2tlLWxpbmVqb2luPSdyb3VuZCcgZmlsbD0nbm9uZScvPjwvc3ZnPic%3D%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Full-page overlay to isolate from Blogger template if embedded */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #050814;
+      color: #E2E8F0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #app-root {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.22), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(217, 70, 239, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(37, 99, 235, 0.18), transparent 45%),
+        #050814;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-dark {
+      background: rgba(7, 11, 25, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(217, 70, 239, 0.25);
+      box-shadow: 0 0 28px rgba(217, 70, 239, 0.08);
+    }
+
+    /* Neon Overrides for Tailwind Utility Surfaces & Text */
+    .text-slate-900 { color: #F8FAFC !important; }
+    .text-slate-800 { color: #E2E8F0 !important; }
+    .text-slate-700 { color: #CBD5E1 !important; }
+    .text-slate-600 { color: #94A3B8 !important; }
+    .text-slate-500 { color: #94A3B8 !important; }
+    .bg-white { background-color: rgba(15, 23, 42, 0.88) !important; color: #F8FAFC !important; }
+    .bg-slate-100 { background-color: rgba(30, 41, 59, 0.85) !important; }
+    .border-slate-200, .border-white { border-color: rgba(56, 189, 248, 0.25) !important; }
+    .bg-brand-600 {
+      background: linear-gradient(135deg, #06B6D4 0%, #3B82F6 55%, #D946EF 100%) !important;
+      box-shadow: 0 0 20px rgba(6, 182, 212, 0.45), 0 0 32px rgba(217, 70, 239, 0.2) !important;
+    }
+    .bg-brand-600:hover {
+      filter: brightness(1.1);
+      box-shadow: 0 0 28px rgba(6, 182, 212, 0.65), 0 0 40px rgba(217, 70, 239, 0.35) !important;
+    }
+    .text-brand-600, .text-brand-700 { color: #22D3EE !important; }
+    .bg-brand-50 { background-color: rgba(6, 182, 212, 0.14) !important; }
+    .bg-brand-100 { background-color: rgba(6, 182, 212, 0.22) !important; }
+    .bg-emerald-50\/70, .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.12) !important; }
+    .border-emerald-200, .border-emerald-300 { border-color: rgba(52, 211, 153, 0.45) !important; }
+    .text-emerald-700, .text-emerald-600 { color: #34D399 !important; }
+    .bg-amber-50 { background-color: rgba(245, 158, 11, 0.12) !important; }
+    .border-amber-200 { border-color: rgba(251, 191, 36, 0.4) !important; }
+    .text-amber-800, .text-amber-900 { color: #FCD34D !important; }
+    .bg-amber-200\/70 { background-color: rgba(251, 191, 36, 0.22) !important; }
+    input, textarea, select {
+      background-color: rgba(15, 23, 42, 0.9) !important;
+      color: #F8FAFC !important;
+      border-color: rgba(34, 211, 238, 0.3) !important;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none !important;
+      border-color: #22D3EE !important;
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22) !important;
+    }
+
+    /* Responsive Layout: Desktop Sidebar vs Mobile Bottom Nav */
+    @media (min-width: 768px) {
+      .desktop-sidebar { display: flex !important; }
+      .mobile-bottom-nav { display: none !important; }
+      .main-content-wrap { margin-left: 260px; padding-bottom: 2rem; }
+    }
+    @media (max-width: 767px) {
+      .desktop-sidebar { display: none !important; }
+      .mobile-bottom-nav { display: flex !important; }
+      .main-content-wrap { margin-left: 0; padding-bottom: 6.5rem; }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #050814; }
+    ::-webkit-scrollbar-thumb { background: rgba(34, 211, 238, 0.45); border-radius: 999px; }
+  </style>
+</head>
+<body>
+  <div id="app-root">
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[100005] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal Container (replaces alert/confirm) -->
+    <div id="modal-container" class="hidden fixed inset-0 z-[100004] bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+      <div id="modal-card" class="glass-dark w-full max-w-md rounded-2xl p-6 shadow-2xl border border-slate-200"></div>
+    </div>
+
+    <!-- Auth View -->
+    <div id="auth-view" class="min-h-screen flex items-center justify-center p-4">
+      <div class="glass w-full max-w-md rounded-3xl p-8 shadow-xl border border-white">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-600/30">
+            <i data-lucide="link-2" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">URL Cleaner Pro</h1>
+            <p class="text-xs font-medium text-slate-500">Pengubah URL Demo ke Produksi</p>
+          </div>
+        </div>
+
+        <!-- Preview Banner (Only shown when IS_PREVIEW === true) -->
+        <div id="auth-preview-banner" class="hidden mb-5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs leading-relaxed">
+          <div class="font-bold flex items-center gap-1.5 mb-1">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i> Mode Preview (In-Memory)
+          </div>
+          <div>• <strong>Admin Demo:</strong> <code>admin@demo.com</code> / <code>admin123</code></div>
+          <div>• <strong>User Demo:</strong> <code>operator1</code> / <code>user123</code></div>
+        </div>
+
+        <!-- Login Role Switcher -->
+        <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl mb-5">
+          <button type="button" id="tab-login-user" class="py-2 text-sm font-semibold rounded-lg bg-white text-brand-600 shadow-sm transition-all">
+            User / Operator
+          </button>
+          <button type="button" id="tab-login-admin" class="py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition-all">
+            Admin
+          </button>
+        </div>
+
+        <form id="login-form" class="space-y-4">
+          <div>
+            <label id="login-id-label" class="block text-xs font-semibold text-slate-600 mb-1.5">Username / ID</label>
+            <input type="text" id="login-id" required placeholder="Masukkan username" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
+            <input type="password" id="login-password" required placeholder="Masukkan password" class="w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 transition" />
+          </div>
+          <div id="login-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+          <button type="submit" id="login-submit-btn" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
+            <span>Masuk ke Aplikasi</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main App Shell (Hidden before login) -->
+    <div id="app-shell" class="hidden min-h-screen">
+      <!-- Desktop Fixed Sidebar -->
+      <aside class="desktop-sidebar fixed top-0 left-0 h-screen w-[260px] glass-dark border-r border-slate-200/80 flex-col justify-between p-5 z-40">
+        <div>
+          <div class="flex items-center gap-3 px-2 mb-8">
+            <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-600/25">
+              <i data-lucide="link-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-extrabold text-slate-900 text-base leading-tight">URL Cleaner</div>
+              <div class="text-[11px] font-semibold text-brand-600">Production Tool</div>
+            </div>
+          </div>
+
+          <nav id="desktop-nav" class="space-y-1.5"></nav>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200/80">
+          <div class="flex items-center gap-3 px-2 mb-3">
+            <div class="w-9 h-9 rounded-full bg-brand-100 text-brand-700 font-bold text-sm flex items-center justify-center" id="sidebar-avatar">A</div>
+            <div class="overflow-hidden">
+              <div id="sidebar-user-name" class="text-sm font-bold text-slate-800 truncate">Admin</div>
+              <div id="sidebar-user-role" class="text-[11px] font-medium text-slate-500 uppercase">Admin</div>
+            </div>
+          </div>
+          <button id="btn-logout-desktop" class="w-full py-2.5 px-3 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center justify-center gap-2 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content-wrap min-h-screen p-4 md:p-8 max-w-6xl">
+        <!-- Preview Badge (Only shown when IS_PREVIEW === true) -->
+        <div id="app-preview-banner" class="hidden mb-4 px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center justify-between gap-2">
+          <span class="flex items-center gap-2">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            Mode Preview Aktif — Data tersimpan sementara di memori.
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-900 text-[10px]">IS_PREVIEW = true</span>
+        </div>
+
+        <!-- Mobile Top Header -->
+        <div class="flex md:hidden items-center justify-between mb-5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center">
+              <i data-lucide="link-2" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-extrabold text-slate-900 text-sm">URL Cleaner Pro</div>
+              <div id="mobile-role-badge" class="text-[10px] font-semibold text-brand-600 uppercase">User</div>
+            </div>
+          </div>
+          <button id="btn-logout-mobile" class="p-2 rounded-xl glass text-red-600 hover:bg-red-50" title="Keluar">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Dynamic View Container -->
+        <div id="view-container"></div>
+      </main>
+
+      <!-- Mobile Floating Bottom Navigation Bar -->
+      <nav class="mobile-bottom-nav fixed bottom-3 left-3 right-3 glass-dark rounded-2xl shadow-xl border border-slate-200/90 px-2 py-2 justify-around items-center z-50" id="mobile-nav"></nav>
+    </div>
+  </div>
+
+  <!-- Application Module Script -->
+  <script type="module">
+    // KONFIGURASI APLIKASI
+    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
+
+    // PASTE FIREBASE CONFIG ANDA DI SINI
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkKwCJO2gwQRBJLgPnacA2x9txoqysYwQ",
+  authDomain: "web-conver-49653.firebaseapp.com",
+  projectId: "web-conver-49653",
+  storageBucket: "web-conver-49653.firebasestorage.app",
+  messagingSenderId: "846502768416",
+  appId: "1:846502768416:web:8796c3d092c6b3144b3145"
+};
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDocs, addDoc, updateDoc, deleteDoc, query, where, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Register Dynamic Service Worker for PWA
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      try {
+        const swCode = `
+          self.addEventListener('install', (e) => self.skipWaiting());
+          self.addEventListener('activate', (e) => self.clients.claim());
+          self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => new Response('Offline'))));
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (_) {}
+    }
+
+    // Initialize Firebase only when IS_PREVIEW is false
+    let auth = null;
+    let db = null;
+    if (!IS_PREVIEW) {
+      try {
+        const fbApp = initializeApp(firebaseConfig);
+        auth = getAuth(fbApp);
+        db = getFirestore(fbApp);
+      } catch (err) {
+        console.error("Firebase init error:", err);
+      }
+    }
+
+    // App State
+    const state = {
+      currentUser: null, // { id, name, username, role: 'admin'|'user' }
+      loginTab: 'user',
+      activeTab: 'dashboard',
+      rules: [],
+      history: [],
+      users: [],
+      searchHistory: ''
+    };
+
+    // Strict Preview Data (Maksimal 2 data dummy per koleksi, HANYA saat IS_PREVIEW === true)
+    if (IS_PREVIEW) {
+      state.users = [
+        { id: 'u1', username: 'operator1', password: 'user123', nama_lengkap: 'Budi Operator', role: 'user', status: 'aktif' }
+      ];
+      state.rules = [
+        { id: 'r1', nama_aturan: 'Hapus Subdomain Demo', pola_lama: 'demo.', pola_baru: '', tipe: 'replace', is_active: true },
+        { id: 'r2', nama_aturan: 'Hapus Parameter ?mode=demo', pola_lama: 'mode=demo', pola_baru: '', tipe: 'remove_param', is_active: true }
+      ];
+      state.history = [
+        { id: 'h1', url_demo: 'https://demo.tokokita.com/produk?mode=demo', url_produksi: 'https://tokokita.com/produk', converted_by: 'operator1', created_at: new Date().toISOString() }
+      ];
+    }
+
+    // Helpers
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'warning'
+        ? 'bg-amber-500 text-white'
+        : 'bg-slate-900 text-white';
+      el.className = `${colors} pointer-events-auto px-4 py-3 rounded-xl text-xs font-semibold shadow-lg flex items-center gap-2 transition-all`;
+      el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function openModal(html) {
+      const container = document.getElementById('modal-container');
+      document.getElementById('modal-card').innerHTML = html;
+      container.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      document.getElementById('modal-container').classList.add('hidden');
+    }
+
+    function copyText(text) {
+      if (!text) return;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('URL berhasil disalin!');
+      } catch (_) {
+        showToast('Gagal menyalin URL', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Core URL Conversion Logic — Akurat: hanya menghapus/mengganti pola demo, bagian lain tetap utuh
+    function convertDemoUrl(rawUrl) {
+      let result = (rawUrl || '').trim();
+      if (!result) return '';
+
+      // 1. Terapkan aturan aktif dari menu Aturan URL terlebih dahulu
+      const activeRules = state.rules.filter(r => r.is_active);
+      activeRules.forEach(rule => {
+        if (!rule.pola_lama) return;
+        if (rule.tipe === 'remove_param') {
+          try {
+            const urlObj = new URL(result);
+            const paramKey = rule.pola_lama.split('=')[0].replace(/^[?&]/, '');
+            if (paramKey) {
+              urlObj.searchParams.delete(paramKey);
+              result = urlObj.toString();
+            }
+          } catch (_) {
+            result = result
+              .replace(new RegExp('[?&]' + rule.pola_lama.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '')
+              .replace(/\?&/, '?')
+              .replace(/[?&]$/, '');
+          }
+        } else {
+          result = result.split(rule.pola_lama).join(rule.pola_baru || '');
+        }
+      });
+
+      // 2. Pembersihan URL terstruktur menggunakan objek URL (mempertahankan protokol, domain, path, hash, & param non-demo)
+      try {
+        const u = new URL(result);
+        // Hapus subdomain demo. / staging. / test. / preview. hanya di awal hostname
+        u.hostname = u.hostname.replace(/^(demo|staging|test|preview)\./i, '');
+        // Hapus segmen path /demo/ atau /demo di akhir path
+        u.pathname = u.pathname.replace(/\/demo(\/|$)/gi, '/').replace(/\/{2,}/g, '/');
+        // Hapus query parameter yang bernilai demo atau bernama mode/env/preview dengan nilai demo/true
+        for (const [key, val] of [...u.searchParams.entries()]) {
+          if (/^(mode|env|type|preview)$/i.test(key) && /^(demo|true|preview)$/i.test(val)) {
+            u.searchParams.delete(key);
+          }
+        }
+        result = u.toString();
+      } catch (_) {
+        // Fallback aman jika URL tidak memiliki protokol
+        result = result
+          .replace(/^(https?:\/\/)?(demo|staging|test|preview)\./i, '$1')
+          .replace(/\/demo(\/|$)/gi, '$1')
+          .replace(/[?&](mode|env|type|preview)=(demo|true|preview)(&|$)/gi, (m, p1, p2, p3) => (p3 === '&' ? '?' : ''))
+          .replace(/\?&/, '?')
+          .replace(/[?&]$/, '');
+      }
+
+      return result;
+    }
+
+    // Konversi URL Menggunakan AI Tingkat Tinggi (Gemini API)
+    async function convertDemoUrlsWithAI(lines) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const activeRules = state.rules.filter(r => r.is_active).map(r => `${r.pola_lama} -> ${r.pola_baru || '(hapus)'}`).join(', ');
+      const prompt = `Anda adalah ahli SEO dan manajemen URL. Ubah daftar URL demo berikut menjadi URL produksi (non-demo) yang bersih.
+Aturan tambahan yang aktif: ${activeRules || 'Tidak ada'}.
+Instruksi wajib:
+1. Hapus subdomain demo (seperti demo., staging., test., preview.), path /demo/, atau parameter query seperti ?mode=demo, ?preview=true.
+2. Pertahankan protokol (https://), domain utama, path halaman asli, dan parameter penting non-demo lainnya agar tetap valid dan utuh.
+3. Kembalikan HANYA array JSON berisi string URL hasil konversi dengan urutan yang sama persis.
+
+Daftar URL demo:
+${JSON.stringify(lines)}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "ARRAY",
+            items: { type: "STRING" }
+          }
+        }
+      };
+
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('API AI tidak merespons');
+      const data = await res.json();
+      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed) || parsed.length !== lines.length) {
+        throw new Error('Format output AI tidak sesuai');
+      }
+      return parsed;
+    }
+
+    // Data Loaders (Firestore when IS_PREVIEW = false)
+    async function loadDataFromFirestore() {
+      if (IS_PREVIEW || !db) return;
+      try {
+        // Load rules
+        const rulesSnap = await getDocs(collection(db, 'conversion_rules'));
+        state.rules = rulesSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        // Load history
+        const histQuery = query(collection(db, 'conversion_history'), orderBy('created_at', 'desc'));
+        const histSnap = await getDocs(histQuery);
+        state.history = histSnap.docs.map(d => {
+          const data = d.data();
+          return {
+            id: d.id,
+            ...data,
+            created_at: data.created_at?.toDate ? data.created_at.toDate().toISOString() : new Date().toISOString()
+          };
+        });
+
+        // Load users (Admin only)
+        if (state.currentUser?.role === 'admin') {
+          const usersSnap = await getDocs(collection(db, 'users'));
+          state.users = usersSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memuat data Firestore: ' + err.message, 'error');
+      }
+    }
+
+    // Auth UI Setup
+    const tabUser = document.getElementById('tab-login-user');
+    const tabAdmin = document.getElementById('tab-login-admin');
+    const idLabel = document.getElementById('login-id-label');
+    const idInput = document.getElementById('login-id');
+    const loginErr = document.getElementById('login-error');
+
+    if (IS_PREVIEW) {
+      document.getElementById('auth-preview-banner').classList.remove('hidden');
+      document.getElementById('app-preview-banner').classList.remove('hidden');
+    }
+
+    function setLoginTab(role) {
+      state.loginTab = role;
+      loginErr.classList.add('hidden');
+      if (role === 'user') {
+        tabUser.className = 'py-2 text-sm font-semibold rounded-lg bg-white text-brand-600 shadow-sm transition-all';
+        tabAdmin.className = 'py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition-all';
+        idLabel.textContent = 'Username / ID';
+        idInput.type = 'text';
+        idInput.placeholder = 'Masukkan username';
+      } else {
+        tabAdmin.className = 'py-2 text-sm font-semibold rounded-lg bg-white text-brand-600 shadow-sm transition-all';
+        tabUser.className = 'py-2 text-sm font-semibold rounded-lg text-slate-500 hover:text-slate-700 transition-all';
+        idLabel.textContent = 'Email Admin';
+        idInput.type = 'email';
+        idInput.placeholder = 'admin@domain.com';
+      }
+    }
+    tabUser.onclick = () => setLoginTab('user');
+    tabAdmin.onclick = () => setLoginTab('admin');
+
+    document.getElementById('login-form').onsubmit = async (e) => {
+      e.preventDefault();
+      loginErr.classList.add('hidden');
+      const identifier = document.getElementById('login-id').value.trim();
+      const password = document.getElementById('login-password').value;
+      const btn = document.getElementById('login-submit-btn');
+      btn.disabled = true;
+
+      try {
+        if (state.loginTab === 'admin') {
+          if (IS_PREVIEW) {
+            if (identifier === 'admin@demo.com' && password === 'admin123') {
+              state.currentUser = { id: 'admin-demo', name: 'Administrator', username: identifier, role: 'admin' };
+            } else {
+              throw new Error('Email atau password admin demo salah.');
+            }
+          } else {
+            const cred = await signInWithEmailAndPassword(auth, identifier, password);
+            state.currentUser = { id: cred.user.uid, name: cred.user.email.split('@')[0], username: cred.user.email, role: 'admin' };
+          }
+        } else {
+          if (IS_PREVIEW) {
+            const found = state.users.find(u => u.username === identifier && u.password === password && u.status === 'aktif');
+            if (!found) throw new Error('Username/password user demo salah atau nonaktif.');
+            state.currentUser = { id: found.id, name: found.nama_lengkap, username: found.username, role: 'user' };
+          } else {
+            const q = query(collection(db, 'users'), where('username', '==', identifier), where('password', '==', password));
+            const snap = await getDocs(q);
+            if (snap.empty) throw new Error('Username atau password tidak ditemukan.');
+            const uDoc = snap.docs[0];
+            const uData = uDoc.data();
+            if (uData.status !== 'aktif') throw new Error('Akun Anda sedang dinonaktifkan.');
+            state.currentUser = { id: uDoc.id, name: uData.nama_lengkap || uData.username, username: uData.username, role: 'user' };
+          }
+        }
+
+        await loadDataFromFirestore();
+        enterApp();
+      } catch (err) {
+        loginErr.textContent = err.message || 'Gagal masuk. Periksa kembali kredensial Anda.';
+        loginErr.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function enterApp() {
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      document.getElementById('sidebar-user-name').textContent = state.currentUser.name;
+      document.getElementById('sidebar-user-role').textContent = state.currentUser.role === 'admin' ? 'Administrator' : 'Operator / User';
+      document.getElementById('mobile-role-badge').textContent = state.currentUser.role === 'admin' ? 'Admin' : 'User';
+      document.getElementById('sidebar-avatar').textContent = (state.currentUser.name || 'U')[0].toUpperCase();
+      state.activeTab = 'dashboard';
+      renderNav();
+      renderView();
+    }
+
+    async function handleLogout() {
+      if (!IS_PREVIEW && auth && state.currentUser?.role === 'admin') {
+        try { await signOut(auth); } catch (_) {}
+      }
+      state.currentUser = null;
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      document.getElementById('login-form').reset();
+    }
+    document.getElementById('btn-logout-desktop').onclick = handleLogout;
+    document.getElementById('btn-logout-mobile').onclick = handleLogout;
+
+    // Navigation Menu Definitions (100% sesuai kesepakatan Tahap 2)
+    function getNavItems() {
+      const items = [
+        { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+        { id: 'converter', label: 'Konverter', icon: 'wand-2' },
+        { id: 'rules', label: 'Aturan URL', icon: 'sliders-horizontal' },
+        { id: 'history', label: 'Riwayat', icon: 'history' },
+      ];
+      if (state.currentUser?.role === 'admin') {
+        items.push({ id: 'users', label: 'User', icon: 'users' });
+      }
+      return items;
+    }
+
+    function renderNav() {
+      const items = getNavItems();
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = items.map(it => {
+        const active = state.activeTab === it.id;
+        return `
+          <button data-nav="${it.id}" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all ${
+            active ? 'bg-brand-600 text-white shadow-md shadow-brand-600/20' : 'text-slate-600 hover:bg-slate-100'
+          }">
+            <i data-lucide="${it.icon}" class="w-4 h-4"></i>
+            <span>${it.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = items.map(it => {
+        const active = state.activeTab === it.id;
+        return `
+          <button data-nav="${it.id}" class="flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all ${
+            active ? 'text-brand-600 bg-brand-50' : 'text-slate-500'
+          }">
+            <i data-lucide="${it.icon}" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">${it.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.onclick = () => {
+          state.activeTab = btn.dataset.nav;
+          renderNav();
+          renderView();
+        };
+      });
+      lucide.createIcons();
+    }
+
+    // Views Renderer
+    function renderView() {
+      const container = document.getElementById('view-container');
+      switch (state.activeTab) {
+        case 'dashboard': container.innerHTML = viewDashboard(); bindDashboard(); break;
+        case 'converter': container.innerHTML = viewConverter(); bindConverter(); break;
+        case 'rules': container.innerHTML = viewRules(); bindRules(); break;
+        case 'history': container.innerHTML = viewHistory(); bindHistory(); break;
+        case 'users': container.innerHTML = viewUsers(); bindUsers(); break;
+      }
+      lucide.createIcons();
+    }
+
+    // 1. Dashboard View
+    function viewDashboard() {
+      const activeRulesCount = state.rules.filter(r => r.is_active).length;
+      const myHistory = state.currentUser?.role === 'admin'
+        ? state.history
+        : state.history.filter(h => h.converted_by === state.currentUser.username);
+
+      return `
+        <div class="mb-6">
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Halo, ${escapeHtml(state.currentUser.name)} 👋</h2>
+          <p class="text-sm text-slate-500 mt-1">Ringkasan aktivitas pengubah URL demo menjadi produksi.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500">Total URL Dikonversi</span>
+              <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center"><i data-lucide="link" class="w-4 h-4"></i></span>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-900">${myHistory.length}</div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500">Aturan Aktif</span>
+              <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+            </div>
+            <div class="text-3xl font-extrabold text-slate-900">${activeRulesCount}</div>
+          </div>
+          <div class="glass rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500">Status Sistem</span>
+              <span class="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+            </div>
+            <div class="text-lg font-extrabold text-slate-900 mt-1">${IS_PREVIEW ? 'Preview Mode' : 'Live Firestore'}</div>
+          </div>
+        </div>
+
+        <div class="glass rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Mulai Konversi Cepat</h3>
+            <p class="text-xs text-slate-500 mt-1">Ubah satu atau banyak URL demo menjadi URL produksi bersih dalam hitungan detik.</p>
+          </div>
+          <button id="dash-go-convert" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-md shadow-brand-600/20 flex items-center gap-2 transition shrink-0">
+            <i data-lucide="wand-2" class="w-4 h-4"></i> Buka Konverter
+          </button>
+        </div>
+      `;
+    }
+    function bindDashboard() {
+      const btn = document.getElementById('dash-go-convert');
+      if (btn) btn.onclick = () => { state.activeTab = 'converter'; renderNav(); renderView(); };
+    }
+
+    // 2. Converter View
+    function viewConverter() {
+      return `
+        <div class="mb-6">
+          <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Konverter URL Demo</h2>
+          <p class="text-sm text-slate-500 mt-1">Masukkan satu URL per baris untuk diubah secara otomatis menggunakan ${state.rules.filter(r => r.is_active).length} aturan aktif.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-6 space-y-5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">URL Demo (bisa lebih dari satu baris)</label>
+            <textarea id="conv-input" rows="5" placeholder="https://demo.contoh.com/halaman?mode=demo&#10;https://demo.toko.id/produk" class="w-full p-4 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-600 font-mono"></textarea>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button id="btn-run-convert" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-md shadow-brand-600/20 flex items-center gap-2 transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Ubah ke Non-Demo (AI)
+            </button>
+            <button id="btn-clear-convert" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+              Bersihkan
+            </button>
+          </div>
+
+          <div id="conv-result-wrap" class="hidden pt-4 border-t border-slate-200/80 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-700 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Hasil URL Produksi (Non-Demo)</span>
+              <button id="btn-copy-all" class="text-xs font-semibold text-brand-600 hover:underline flex items-center gap-1"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Semua</button>
+            </div>
+            <div id="conv-result-list" class="space-y-2"></div>
+          </div>
+        </div>
+      `;
+    }
+    function bindConverter() {
+      const inputEl = document.getElementById('conv-input');
+      const resultWrap = document.getElementById('conv-result-wrap');
+      const resultList = document.getElementById('conv-result-list');
+      const runBtn = document.getElementById('btn-run-convert');
+      let lastResults = [];
+
+      function renderConverterResults() {
+        resultList.innerHTML = lastResults.map((r, idx) => `
+          <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex flex-col gap-2">
+            <div class="text-[11px] text-slate-400 line-through truncate font-mono">${escapeHtml(r.url_demo)}</div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <input type="text" data-edit-res="${idx}" value="${escapeHtml(r.url_produksi)}" class="flex-1 px-3 py-2 rounded-lg bg-white border border-emerald-300 text-sm font-bold text-slate-900 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button data-save-res="${idx}" class="px-3 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1">
+                  <i data-lucide="save" class="w-3.5 h-3.5"></i> Simpan
+                </button>
+                <button data-copy-res="${idx}" class="px-3 py-2 rounded-lg bg-white border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 flex items-center gap-1">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        resultList.querySelectorAll('[data-save-res]').forEach(btn => {
+          btn.onclick = async () => {
+            const idx = Number(btn.dataset.saveRes);
+            const inp = resultList.querySelector(`[data-edit-res="${idx}"]`);
+            const newUrl = inp.value.trim();
+            if (!newUrl) return;
+            lastResults[idx].url_produksi = newUrl;
+            const histId = lastResults[idx].id;
+            const histItem = state.history.find(h => h.id === histId);
+            if (histItem) histItem.url_produksi = newUrl;
+            if (!IS_PREVIEW && histId) {
+              try {
+                await updateDoc(doc(db, 'conversion_history', histId), { url_produksi: newUrl });
+              } catch (err) {
+                showToast('Gagal menyimpan perubahan: ' + err.message, 'error');
+                return;
+              }
+            }
+            showToast('Perubahan URL berhasil disimpan!');
+          };
+        });
+
+        resultList.querySelectorAll('[data-copy-res]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.copyRes);
+            const inp = resultList.querySelector(`[data-edit-res="${idx}"]`);
+            copyText(inp.value.trim());
+          };
+        });
+        resultWrap.classList.remove('hidden');
+        lucide.createIcons();
+      }
+
+      document.getElementById('btn-clear-convert').onclick = () => {
+        inputEl.value = '';
+        resultWrap.classList.add('hidden');
+        lastResults = [];
+      };
+
+      runBtn.onclick = async () => {
+        const lines = inputEl.value.split('\n').map(l => l.trim()).filter(Boolean);
+        if (lines.length === 0) {
+          showToast('Masukkan minimal satu URL demo!', 'warning');
+          return;
+        }
+
+        // Konversi langsung secara deterministik & akurat agar hanya bagian demo yang berganti
+        const convertedUrls = lines.map(u => convertDemoUrl(u));
+
+        lastResults = [];
+        for (let i = 0; i < lines.length; i++) {
+          const urlDemo = lines[i];
+          const urlProduksi = convertedUrls[i];
+          const record = {
+            url_demo: urlDemo,
+            url_produksi: urlProduksi,
+            converted_by: state.currentUser.username,
+            created_at: new Date().toISOString()
+          };
+          if (IS_PREVIEW) {
+            const newId = 'h-' + Date.now() + Math.random().toString(36).slice(2, 5);
+            state.history.unshift({ id: newId, ...record });
+            lastResults.push({ id: newId, ...record });
+          } else {
+            try {
+              const docRef = await addDoc(collection(db, 'conversion_history'), {
+                url_demo: urlDemo,
+                url_produksi: urlProduksi,
+                converted_by: state.currentUser.username,
+                created_at: serverTimestamp()
+              });
+              state.history.unshift({ id: docRef.id, ...record });
+              lastResults.push({ id: docRef.id, ...record });
+            } catch (err) {
+              showToast('Gagal menyimpan riwayat: ' + err.message, 'error');
+              lastResults.push({ id: '', ...record });
+            }
+          }
+        }
+
+        renderConverterResults();
+        showToast(`${lastResults.length} URL berhasil diubah! Siap diedit & digunakan.`);
+      };
+
+      document.getElementById('btn-copy-all').onclick = () => {
+        if (lastResults.length) {
+          const vals = lastResults.map((_, idx) => {
+            const inp = resultList.querySelector(`[data-edit-res="${idx}"]`);
+            return inp ? inp.value.trim() : lastResults[idx].url_produksi;
+          });
+          copyText(vals.join('\n'));
+        }
+      };
+    }
+
+    // 3. Rules View
+    function viewRules() {
+      const isAdmin = state.currentUser?.role === 'admin';
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Aturan Konversi URL</h2>
+            <p class="text-sm text-slate-500 mt-1">Pola teks atau parameter yang otomatis dihapus/diganti saat konversi.</p>
+          </div>
+          ${isAdmin ? `
+            <button id="btn-add-rule" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-md shadow-brand-600/20 flex items-center gap-2 self-start">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Aturan
+            </button>
+          ` : ''}
+        </div>
+
+        <div class="space-y-3">
+          ${state.rules.length === 0 ? `
+            <div class="glass rounded-2xl p-10 text-center text-slate-500 text-sm">Belum ada aturan konversi.</div>
+          ` : state.rules.map(r => `
+            <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm">${escapeHtml(r.nama_aturan)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${r.is_active ? 'Aktif' : 'Nonaktif'}</span>
+                </div>
+                <div class="text-xs text-slate-500 mt-1 font-mono">
+                  <span class="text-red-600">${escapeHtml(r.pola_lama)}</span>
+                  <span class="mx-1.5">→</span>
+                  <span class="text-emerald-600">${r.pola_baru ? escapeHtml(r.pola_baru) : '(dihapus)'}</span>
+                  <span class="ml-2 text-slate-400 font-sans">(${r.tipe === 'remove_param' ? 'Hapus Param' : 'Ganti Teks'})</span>
+                </div>
+              </div>
+              ${isAdmin ? `
+                <div class="flex items-center gap-2">
+                  <button data-edit-rule="${r.id}" class="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50" title="Edit Aturan"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                  <button data-toggle-rule="${r.id}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700">${r.is_active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+                  <button data-del-rule="${r.id}" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50" title="Hapus"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function bindRules() {
+      const openRuleModal = (rule = null) => {
+        const isEdit = !!rule;
+        openModal(`
+          <h3 class="font-extrabold text-slate-900 text-lg mb-4">${isEdit ? 'Edit Aturan Konversi' : 'Tambah Aturan Konversi'}</h3>
+          <form id="form-rule" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Aturan</label>
+              <input id="rule-name" required value="${isEdit ? escapeHtml(rule.nama_aturan) : ''}" placeholder="Misal: Hapus Subdomain Staging" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Aturan</label>
+              <select id="rule-type" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="replace" ${!isEdit || rule.tipe === 'replace' ? 'selected' : ''}>Ganti / Hapus Teks</option>
+                <option value="remove_param" ${isEdit && rule.tipe === 'remove_param' ? 'selected' : ''}>Hapus Query Parameter</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pola Lama</label>
+              <input id="rule-old" required value="${isEdit ? escapeHtml(rule.pola_lama) : ''}" placeholder="Misal: staging. atau mode=demo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Pola Baru (kosongkan untuk hapus)</label>
+              <input id="rule-new" value="${isEdit ? escapeHtml(rule.pola_baru || '') : ''}" placeholder="Misal: www." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Batal</button>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">${isEdit ? 'Simpan Perubahan' : 'Simpan'}</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('modal-cancel').onclick = closeModal;
+        document.getElementById('form-rule').onsubmit = async (e) => {
+          e.preventDefault();
+          const payload = {
+            nama_aturan: document.getElementById('rule-name').value.trim(),
+            tipe: document.getElementById('rule-type').value,
+            pola_lama: document.getElementById('rule-old').value,
+            pola_baru: document.getElementById('rule-new').value,
+            is_active: isEdit ? rule.is_active : true
+          };
+          if (isEdit) {
+            if (!IS_PREVIEW) {
+              await updateDoc(doc(db, 'conversion_rules', rule.id), payload);
+            }
+            Object.assign(rule, payload);
+            showToast('Aturan berhasil diperbarui');
+          } else if (IS_PREVIEW) {
+            state.rules.push({ id: 'r-' + Date.now(), ...payload });
+            showToast('Aturan berhasil ditambahkan');
+          } else {
+            const ref = await addDoc(collection(db, 'conversion_rules'), payload);
+            state.rules.push({ id: ref.id, ...payload });
+            showToast('Aturan berhasil ditambahkan');
+          }
+          closeModal();
+          renderView();
+        };
+      };
+
+      const addBtn = document.getElementById('btn-add-rule');
+      if (addBtn) addBtn.onclick = () => openRuleModal(null);
+
+      document.querySelectorAll('[data-edit-rule]').forEach(btn => {
+        btn.onclick = () => {
+          const rule = state.rules.find(r => r.id === btn.dataset.editRule);
+          if (rule) openRuleModal(rule);
+        };
+      });
+
+      document.querySelectorAll('[data-toggle-rule]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.toggleRule;
+          const rule = state.rules.find(r => r.id === id);
+          if (!rule) return;
+          rule.is_active = !rule.is_active;
+          if (!IS_PREVIEW) {
+            await updateDoc(doc(db, 'conversion_rules', id), { is_active: rule.is_active });
+          }
+          renderView();
+        };
+      });
+
+      document.querySelectorAll('[data-del-rule]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delRule;
+          if (!IS_PREVIEW) await deleteDoc(doc(db, 'conversion_rules', id));
+          state.rules = state.rules.filter(r => r.id !== id);
+          showToast('Aturan dihapus');
+          renderView();
+        };
+      });
+    }
+
+    // 4. History View
+    function viewHistory() {
+      const q = (state.searchHistory || '').toLowerCase();
+      const filtered = state.history.filter(h => {
+        if (state.currentUser?.role !== 'admin' && h.converted_by !== state.currentUser.username) return false;
+        if (!q) return true;
+        return (h.url_demo || '').toLowerCase().includes(q) || (h.url_produksi || '').toLowerCase().includes(q);
+      });
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Riwayat Konversi</h2>
+            <p class="text-sm text-slate-500 mt-1">Log URL demo yang telah diubah ke URL produksi.</p>
+          </div>
+          <input id="hist-search" value="${escapeHtml(state.searchHistory)}" placeholder="Cari URL..." class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-brand-500/30" />
+        </div>
+
+        <div class="space-y-3">
+          ${filtered.length === 0 ? `
+            <div class="glass rounded-2xl p-10 text-center text-slate-500 text-sm">Belum ada riwayat konversi.</div>
+          ` : filtered.map(h => `
+            <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="overflow-hidden">
+                <div class="text-[11px] text-slate-400 line-through truncate font-mono">${escapeHtml(h.url_demo)}</div>
+                <div class="text-sm font-bold text-slate-900 truncate font-mono">${escapeHtml(h.url_produksi)}</div>
+                <div class="text-[11px] text-slate-500 mt-1">Oleh <strong>${escapeHtml(h.converted_by)}</strong> • ${new Date(h.created_at).toLocaleString('id-ID')}</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button data-edit-h="${h.id}" class="p-1.5 rounded-lg text-brand-600 hover:bg-brand-50" title="Edit & Simpan"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                <button data-copy-h="${escapeHtml(h.url_produksi)}" class="px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-xs font-semibold hover:bg-brand-100">Salin</button>
+                <button data-del-h="${h.id}" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function bindHistory() {
+      const searchEl = document.getElementById('hist-search');
+      if (searchEl) {
+        searchEl.oninput = (e) => {
+          state.searchHistory = e.target.value;
+          renderView();
+          const newEl = document.getElementById('hist-search');
+          if (newEl) { newEl.focus(); newEl.setSelectionRange(newEl.value.length, newEl.value.length); }
+        };
+      }
+      document.querySelectorAll('[data-edit-h]').forEach(btn => {
+        btn.onclick = () => {
+          const item = state.history.find(h => h.id === btn.dataset.editH);
+          if (!item) return;
+          openModal(`
+            <h3 class="font-extrabold text-slate-900 text-lg mb-4">Edit Hasil Konversi</h3>
+            <form id="form-edit-hist" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">URL Demo Asli</label>
+                <input readonly value="${escapeHtml(item.url_demo)}" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono text-slate-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">URL Produksi (Non-Demo)</label>
+                <input id="edit-hist-url" required value="${escapeHtml(item.url_produksi)}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono" />
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">Simpan Perubahan</button>
+              </div>
+            </form>
+          `);
+          document.getElementById('modal-cancel').onclick = closeModal;
+          document.getElementById('form-edit-hist').onsubmit = async (e) => {
+            e.preventDefault();
+            const newUrl = document.getElementById('edit-hist-url').value.trim();
+            if (!IS_PREVIEW) {
+              await updateDoc(doc(db, 'conversion_history', item.id), { url_produksi: newUrl });
+            }
+            item.url_produksi = newUrl;
+            closeModal();
+            showToast('Perubahan riwayat disimpan!');
+            renderView();
+          };
+        };
+      });
+      document.querySelectorAll('[data-copy-h]').forEach(btn => {
+        btn.onclick = () => copyText(btn.dataset.copyH);
+      });
+      document.querySelectorAll('[data-del-h]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delH;
+          if (!IS_PREVIEW) await deleteDoc(doc(db, 'conversion_history', id));
+          state.history = state.history.filter(h => h.id !== id);
+          showToast('Riwayat dihapus');
+          renderView();
+        };
+      });
+    }
+
+    // 5. Users View (Admin Only)
+    function viewUsers() {
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Manajemen User</h2>
+            <p class="text-sm text-slate-500 mt-1">Kelola akun Operator/User yang tersimpan di koleksi Firestore.</p>
+          </div>
+          <button id="btn-add-user" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-md shadow-brand-600/20 flex items-center gap-2 self-start">
+            <i data-lucide="user-plus" class="w-4 h-4"></i> Tambah User
+          </button>
+        </div>
+
+        <div class="space-y-3">
+          ${state.users.length === 0 ? `
+            <div class="glass rounded-2xl p-10 text-center text-slate-500 text-sm">Belum ada akun user.</div>
+          ` : state.users.map(u => `
+            <div class="glass rounded-2xl p-4 flex items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-slate-900 text-sm">${escapeHtml(u.nama_lengkap)}</div>
+                <div class="text-xs text-slate-500">Username: <strong>${escapeHtml(u.username)}</strong> • Status: <span class="text-emerald-600 font-semibold">${escapeHtml(u.status)}</span></div>
+              </div>
+              <button data-del-u="${u.id}" class="p-2 rounded-lg text-red-600 hover:bg-red-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+    function bindUsers() {
+      const addBtn = document.getElementById('btn-add-user');
+      if (addBtn) {
+        addBtn.onclick = () => {
+          openModal(`
+            <h3 class="font-extrabold text-slate-900 text-lg mb-4">Tambah User / Operator</h3>
+            <form id="form-user" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
+                <input id="u-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+                <input id="u-username" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                <input id="u-password" required type="password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="modal-cancel" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-sm font-semibold">Simpan</button>
+              </div>
+            </form>
+          `);
+          document.getElementById('modal-cancel').onclick = closeModal;
+          document.getElementById('form-user').onsubmit = async (e) => {
+            e.preventDefault();
+            const payload = {
+              nama_lengkap: document.getElementById('u-name').value.trim(),
+              username: document.getElementById('u-username').value.trim(),
+              password: document.getElementById('u-password').value,
+              role: 'user',
+              status: 'aktif',
+              created_at: IS_PREVIEW ? new Date().toISOString() : serverTimestamp()
+            };
+            if (IS_PREVIEW) {
+              state.users.push({ id: 'u-' + Date.now(), ...payload });
+            } else {
+              const ref = await addDoc(collection(db, 'users'), payload);
+              state.users.push({ id: ref.id, ...payload });
+            }
+            closeModal();
+            showToast('User berhasil ditambahkan');
+            renderView();
+          };
+        };
+      }
+
+      document.querySelectorAll('[data-del-u]').forEach(btn => {
+        btn.onclick = async () => {
+          const id = btn.dataset.delU;
+          if (!IS_PREVIEW) await deleteDoc(doc(db, 'users', id));
+          state.users = state.users.filter(u => u.id !== id);
+          showToast('User dihapus');
+          renderView();
+        };
+      });
+    }
+
+    // Initialize icons on load
+    lucide.createIcons();
+  </script>
+</body>
+</html>
